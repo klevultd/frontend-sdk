@@ -32,6 +32,7 @@ import { Product } from "./product"
 import SearchIcon from "@mui/icons-material/Search"
 import { LoadingIndicator } from "./loadingIndicator"
 import { useGlobalVariables } from "../globalVariablesContext"
+import { sanitizeHtml } from "../utils"
 
 let clickManager: KlevuResultEvent["searchClickEvent"]
 
@@ -275,7 +276,7 @@ export function QuickSearch(props: Props) {
                     <li
                       key={i}
                       style={{ padding: 0 }}
-                      dangerouslySetInnerHTML={{ __html: s }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(s) }}
                     ></li>
                   ))}
                 </ul>
@@ -327,7 +328,7 @@ export function QuickSearch(props: Props) {
                     <li
                       key={i}
                       style={{ padding: 0 }}
-                      dangerouslySetInnerHTML={{ __html: s }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(s) }}
                     ></li>
                   ))}
                 </ul>

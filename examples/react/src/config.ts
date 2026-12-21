@@ -1,5 +1,10 @@
 /**
- * Load config from predefined string or from localStorage
+ * Demo configuration.
+ *
+ * Configuration is fixed at build time. It is intentionally NOT read from the
+ * URL (`?demo-config=`) or from localStorage: allowing runtime overrides let an
+ * external link point the demo at an attacker-controlled search endpoint
+ * (security finding AIK-13.04).
  */
 
 type Config = {
@@ -22,28 +27,6 @@ type Config = {
   ipv4ServiceUrl: string
 }
 
-let loadedConfig: Config | undefined
-
-if (window.localStorage) {
-  try {
-    loadedConfig = JSON.parse(window.localStorage.getItem("demo-config"))
-  } catch (e) {
-    console.error(
-      "Error getting from storage config",
-      window.localStorage.getItem("demo-config")
-    )
-  }
-}
-const urlConfig = new URLSearchParams(window.location.search).get("demo-config")
-
-if (urlConfig) {
-  try {
-    loadedConfig = JSON.parse(urlConfig)
-  } catch (e) {
-    console.error("Error getting from url config", urlConfig)
-  }
-}
-
 export const config: Config = {
   url: "https://eucs29v2.ksearchnet.com/cs/v2/search",
   apiKey: "klevu-164651914788114877",
@@ -53,37 +36,10 @@ export const config: Config = {
   homePageRecommendationId2: "k-97cece7f-34de-4b3a-b0bc-8e3bfec86e72",
   productPageRecommendationId: "k-efd5337c-051e-44a2-810c-e23de2be513f",
   recommendationsApiUrl: "https://config-cdn.ksearchnet.com/recommendations/",
-  nav: [
-    // {
-    //   key: "",
-    //   label: "",
-    // },
-    // {
-    //   key: "",
-    //   label: "",
-    // },
-    // {
-    //   key: "",
-    //   label: "",
-    // },
-  ],
+  nav: [],
   eventsApiV1Url: "https://stats.ksearchnet.com/analytics/",
   eventsApiV2Url: "https://stats.ksearchnet.com/analytics/collect",
   visitorServiceUrl: "https://visitor.service.ksearchnet.com/public/1.0",
   ipv6ServiceUrl: "https://ipv6check.ksearchnet.com",
   ipv4ServiceUrl: "https://ipv4check.ksearchnet.com",
-  ...(loadedConfig ?? {}),
 }
-
-export const saveConfig = (c: Config) => {
-  if (window.localStorage) {
-    window.localStorage.setItem("demo-config", JSON.stringify(c))
-  }
-}
-export const resetConfig = () => {
-  if (window.localStorage) {
-    window.localStorage.removeItem("demo-config")
-  }
-}
-
-saveConfig(config)
