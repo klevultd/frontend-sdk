@@ -17,7 +17,7 @@
     "@klevu/core": "file:../../packages/klevu-core",
     "@mui/icons-material": "^5.14.12",
     "@mui/material": "^5.14.12",
-    "axios": "^1.5.1",
+    "axios": "^1.21.1",
     "lodash": "^4.17.21",
     "lodash.debounce": "^4.0.8",
     "lodash.groupby": "^4.6.0",
