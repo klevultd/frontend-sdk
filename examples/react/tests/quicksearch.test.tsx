@@ -154,6 +154,60 @@ describe("<QuickSearch />", () => {
     expect(screen.queryByText("Popular searches")).toBeNull()
   })
 
+  it("strips scripts and event handlers from suggestions and categories but keeps highlights", async () => {
+    delete (window as any).__xss
+    klevuFetch.mockResolvedValue(
+      fetchResponse({
+        suggestions: [
+          '<b>sho</b>es<img src=x onerror="window.__xss=1">',
+          "<b>sho</b>rts<script>window.__xss=1</script>",
+          '<a href="javascript:window.__xss=1">shoe</a>',
+          '<svg onload="window.__xss=1"></svg>socks',
+        ],
+        categories: ['<b>Sho</b>es<img src=x onerror="window.__xss=1">'],
+      })
+    )
+    renderQuickSearch()
+    fireEvent.focus(input())
+    fireEvent.change(input(), { target: { value: "sho" } })
+
+    const suggestionsHeading = await screen.findByText(
+      "Suggestions",
+      {},
+      { timeout: 2000 }
+    )
+    const suggestionList = suggestionsHeading.nextElementSibling as HTMLElement
+    const categoryList = screen.getByText("Found categories")
+      .nextElementSibling as HTMLElement
+
+    const assertInert = (root: HTMLElement) => {
+      expect(root.querySelector("img, script, svg, iframe")).toBeNull()
+      root.querySelectorAll("*").forEach((el) => {
+        for (const attr of Array.from(el.attributes)) {
+          expect(attr.name.startsWith("on")).toBe(false)
+          expect(attr.value.toLowerCase()).not.toContain("javascript:")
+        }
+      })
+    }
+    assertInert(suggestionList)
+    assertInert(categoryList)
+
+    const suggestionItems = within(suggestionList).getAllByRole("listitem")
+    expect(suggestionItems.map((li) => li.textContent)).toEqual([
+      "shoes",
+      "shorts",
+      "shoe",
+      "socks",
+    ])
+    expect(suggestionItems[0].querySelector("b")).toHaveTextContent("sho")
+
+    const categoryItem = within(categoryList).getByRole("listitem")
+    expect(categoryItem).toHaveTextContent("Shoes")
+    expect(categoryItem.querySelector("b")).toHaveTextContent("Sho")
+
+    expect((window as any).__xss).toBeUndefined()
+  })
+
   it("queries products, categories and suggestions for the typed term", async () => {
     klevuFetch.mockResolvedValue(fetchResponse({}))
     renderQuickSearch()
