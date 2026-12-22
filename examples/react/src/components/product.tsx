@@ -5,6 +5,7 @@ import { CartItem, useCart } from "../cartContext"
 import { useGlobalVariables } from "../globalVariablesContext"
 import isUndefined from "lodash.isundefined"
 import { PushPin } from "@mui/icons-material"
+import { sanitizeHtml } from "../utils"
 
 const containerCss = css`
   display: flex;
@@ -148,7 +149,7 @@ const ProductCard = (props: {
         <Typography
           variant="body2"
           className="title"
-          dangerouslySetInnerHTML={{ __html: p.name }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.name) }}
         ></Typography>
       </Tooltip>
       <Typography variant="h6" className="price">
